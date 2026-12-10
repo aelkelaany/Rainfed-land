@@ -831,6 +831,7 @@ table.tbl{width:100%;border-collapse:collapse;font-size:14px;line-height:20px}
 .tag{display:inline-flex;align-items:center;gap:6px;border-radius:16px;padding:2px 10px;font-size:12px;line-height:18px;font-weight:600;white-space:nowrap}
 .tag::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
 .tag-proc{background:var(--info100);color:var(--info700)}
+.tag-appr{background:var(--p100);color:var(--p800)}
 .tag-ret{background:var(--warn100);color:var(--warn700)}
 .tag-rej{background:var(--err50);color:var(--err700)}
 .tag-done{background:var(--p100);color:var(--p800)}
@@ -1006,6 +1007,8 @@ const PREAMBLE_DEFAULT="بناءً على الموافقة الكريمة من �
 const SERVICE="التقديم على الأراضي الزراعية البعلية";
 const STAGES=["فرز الطلب","المراقبة الميدانية","اعتماد تقرير المراقب والموافقة النهائية"];
 const FINAL=STAGES.length-1;
+const OPEN=["تحت الإجراء","موافقة مبدئية"];
+function isOpen(r){return OPEN.includes(r.status)}
 const PLOW=["تم الحرث","لم يتم الحرث","غير معروف"];
 const REGION="الحدود الشمالية";
 const REGIONS={"الرياض":["مدينة الرياض","محافظة الدرعية","محافظة الخرج","محافظة الدوادمي","محافظة المجمعة","محافظة القويعية","محافظة وادي الدواسر","محافظة الأفلاج","محافظة الزلفي","محافظة شقراء","محافظة حوطة بني تميم","محافظة عفيف","محافظة السليل","محافظة ضرماء","محافظة المزاحمية","محافظة رماح","محافظة ثادق","محافظة حريملاء","محافظة الحريق","محافظة الغاط","محافظة مرات","محافظة الدلم","محافظة الرين"],"مكة المكرمة":["مدينة مكة المكرمة","محافظة جده","محافظة الطائف","محافظة القنفذه","محافظة الليث","محافظة رابغ","محافظة الجموم","محافظة خليص","محافظة الكامل","محافظة الخرمة","محافظة رنيه","محافظة تربة","محافظة ميسان","محافظة المويه","محافظة أضم","محافظة العرضيات","محافظة بحره"],"المدينة المنورة":["مدينة المدينة المنورة","محافظة ينبع","محافظة العلا","محافظة المهد","محافظة بدر","محافظة خيبر","محافظة الحناكية","محافظة العيص","محافظة وادي الفرع"],"القصيم":["مدينة بريدة","محافظة عنيزة","محافظة الرس","محافظة المذنب","محافظة البكيرية","محافظة البدائع","محافظة الأسياح","محافظة النبهانية","محافظة عيون الجواء","محافظة رياض الخبراء","محافظة الشماسية","محافظة عقلة الصقور","محافظة ضرية","محافظة أبانات"],"المنطقة الشرقية":["مدينة الدمام","محافظة الإحساء","محافظة حفر الباطن","محافظة الجبيل","محافظة القطيف","محافظة الخبر","محافظة الخفجي","محافظة رأس تنورة","محافظة أبقيق","محافظة النعيرية","محافظة قرية العليا","محافظة العديد","محافظة البيضاء"],"عسير":["مدينة أبـها","محافظة خميس مشيط","محافظة بيشة","محافظة النماص","محافظة محايل","محافظة سراة عبيدة","محافظة تثليث","محافظة رجال ألمع","محافظة أحد رفيدة","محافظة ظهران الجنوب","محافظة بلقرن","محافظة المجاردة","محافظة تنومة","محافظة طريب","محافظة بارق","محافظة البرك","محافظة الحرجة","محافظة الأمواه","محافظة الفرشة"],"تبوك":["مدينة تبوك","محافظة الوجه","محافظة ضباء","محافظة تيماء","محافظة أملج","محافظة حقل","محافظة البدع"],"حائل":["مدينة حائل","محافظة بقعاء","محافظة الغزالة","محافظة الشنان","محافظة السليمي","محافظة الحائط","محافظة سميراء","محافظة الشملي","محافظة موقق"],"الحدود الشمالية":["مدينة عرعر","محافظة رفحاء","محافظة طريف","محافظة العويقيلة"],"جازان":["مدينة جازان","محافظة صبياء","محافظة أبو عريش","محافظة صامطة","محافظة الحرث","محافظة ضمد","محافظة الريث","محافظة بيش","محافظة جزر فرسان","محافظة الدائر","محافظة أحد المسارحة","محافظة العيدابي","محافظة العارضة","محافظة الدرب","محافظة هروب","محافظة فيفا","محافظة الطوال"],"نجران":["مدينة نجران","محافظة شرورة","محافظة حبونا","محافظة بدر الجنوب","محافظة يدمة","محافظة ثار","محافظة خباش"],"الباحة":["مدينة الباحة","محافظة بالجرشي","محافظة المندق","محافظة المخواة","محافظة العقيق","محافظة قلوه","محافظة القرى","محافظة بني حسن","محافظة غامد الزناد","محافظة الحجرة"],"الجوف":["مدينة سكاكا","محافظة القريات","محافظة دومة الجندل","محافظة طبرجل","محافظة صوير"]};
@@ -1079,7 +1082,8 @@ function mkSeedReq(no,q,anns,st){
  const a=anns.find(x=>x.id===annId);
  const c=CAPITAL[annRegions(a)[0]];
  const at=todayISO(dOff)+" "+tm;
- const r={no,annId,personaId:ap.id,applicant:{...ap},location:{lat:c[0],lng:c[1],inside:true},submittedAt:at,status,stage,approval:null,contract:false,reason:reason||"",
+ const st0=(status==="تحت الإجراء"&&stage>=1)?"موافقة مبدئية":status;
+ const r={no,annId,personaId:ap.id,applicant:{...ap},location:{lat:c[0],lng:c[1],inside:true},submittedAt:at,status:st0,stage,approval:null,contract:false,reason:reason||"",
   history:[{at,by:"المستفيد",action:"إرسال الطلب",note:"",pub:true}]};
  const lab=i=>roleLabel("s"+i);
  const done=status==="مكتمل"?STAGES.length:stage;
@@ -1094,8 +1098,8 @@ function mkSeedReq(no,q,anns,st){
 }
 
 let S;
-function load(){try{const x=localStorage.getItem("rainfed-proto-v22");S=x?JSON.parse(x):seed()}catch(e){S=seed()}}
-function save(){try{localStorage.setItem("rainfed-proto-v22",JSON.stringify(S))}catch(e){}}
+function load(){try{const x=localStorage.getItem("rainfed-proto-v3");S=x?JSON.parse(x):seed()}catch(e){S=seed()}}
+function save(){try{localStorage.setItem("rainfed-proto-v3",JSON.stringify(S))}catch(e){}}
 load();
 
 /* UI state (not persisted) */
@@ -1113,13 +1117,13 @@ function persona(){
  const city=keep?b.city:govs[0];
  return {...b,region:rg,city,naddr:`${city} – حي تجريبي – مبنى ${1000+(+b.id.slice(1))}`};
 }
-function statusLabel(r,staff){return r.status==="تحت الإجراء"&&staff?"تحت الإجراء – "+STAGES[r.stage]:r.status}
-function statusTag(r,staff){const c={"تحت الإجراء":"tag-proc","معاد للتعديل":"tag-ret","مرفوض":"tag-rej","مكتمل":"tag-done","ملغى":"tag-gray","مسودة":"tag-gray"}[r.status]||"tag-gray";return `<span class="tag ${c}">${esc(statusLabel(r,staff))}</span>`}
+function statusLabel(r,staff){return isOpen(r)&&staff?r.status+" – "+STAGES[r.stage]:r.status}
+function statusTag(r,staff){const c={"تحت الإجراء":"tag-proc","موافقة مبدئية":"tag-appr","معاد للتعديل":"tag-ret","مرفوض":"tag-rej","مكتمل":"tag-done","ملغى":"tag-gray","مسودة":"tag-gray"}[r.status]||"tag-gray";return `<span class="tag ${c}">${esc(statusLabel(r,staff))}</span>`}
 function priority(r){return (r.applicant.grantedBefore||r.applicant.benefitedBefore)?"lo":"hi"}
 function prioLabel(r){return priority(r)==="hi"?'<span class="prio-hi">عالية</span>':'<span class="prio-lo">أقل</span>'}
 function notify(pid,text){S.notifications.unshift({pid,text,at:nowStr(),read:false})}
 function toast(msg){const t=document.getElementById("toast-root");t.innerHTML=`<div class="toast" role="status">${esc(msg)}</div>`;clearTimeout(window.__tt);window.__tt=setTimeout(()=>t.innerHTML="",3500)}
-function openReqOf(p){return S.requests.find(r=>r.personaId===p.id&&r.status==="تحت الإجراء")}
+function openReqOf(p){return S.requests.find(r=>r.personaId===p.id&&isOpen(r))}
 function eligibility(p){const f=[];if(p.nat!=="سعودي")f.push("أن يكون المتقدم سعودي الجنسية.");if(p.age<21)f.push("ألا يقل العمر عن 21 سنة.");if(p.region!==U.benRegion)f.push("أن يكون من سكان المنطقة المعلن عنها حسب العنوان الوطني المسجل.");return f}
 
 /* ---------- shell ---------- */
@@ -1176,13 +1180,13 @@ function ssoView(){
  <div class="field" style="text-align:start;margin-top:16px"><label for="sso-emp">الموظف (بيانات تجريبية للمحاكاة)<span class="req" aria-hidden="true">*</span></label><select id="sso-emp">${ROLES.filter(r=>r.id!=="ben").map(r=>`<option value="${r.id}">${r.label}</option>`).join("")}</select><span class="help">يحدد الموظف المختار الصلاحيات والمرحلة.</span></div>
  <button class="btn btn-primary block" style="margin-top:24px" data-act="sso-in">تسجيل الدخول</button></div></div>`;
 }
-function defFilter(){return {stage:U.role&&U.role[0]==="s"?U.role.slice(1):"",status:U.role&&U.role[0]==="s"?"تحت الإجراء":"",no:"",nid:""}}
+function defFilter(){return {stage:U.role&&U.role[0]==="s"?U.role.slice(1):"",status:U.role&&U.role[0]==="s"?(U.role==="s0"?"تحت الإجراء":"موافقة مبدئية"):"",no:"",nid:""}}
 function sortKey(a,b){return a.submittedAt.localeCompare(b.submittedAt)||(priority(a)===priority(b)?0:priority(a)==="hi"?-1:1)}
 function sortedReqs(){
  const f=U.f||(U.f=defFilter()),sv=U.sv||{};
  return S.requests.filter(r=>r.annId===sv.ann&&(f.stage===""||(r.status!=="مكتمل"&&String(r.stage)===f.stage))&&(!f.status||r.status===f.status)&&(!f.no||r.no.includes(f.no.trim().toUpperCase()))&&(!f.nid||r.applicant.nid.includes(f.nid.trim()))).sort(sortKey);
 }
-function myPending(rs){return U.role[0]==="s"?rs.filter(r=>r.status==="تحت الإجراء"&&r.stage===+U.role.slice(1)).length:null}
+function myPending(rs){return U.role[0]==="s"?rs.filter(r=>isOpen(r)&&r.stage===+U.role.slice(1)).length:null}
 function sortCrumb(extra){const sv=U.sv||{};const a=sv.ann?annById(sv.ann):null;
  let h=`<nav class="breadcrumb" aria-label="مسار الصفحة"><span>النافذة الموحدة</span><span>›</span>`;
  h+=a||extra?`<a data-act="sv-root">فرز الطلبات</a>`:`<span aria-current="page">فرز الطلبات</span>`;
@@ -1193,7 +1197,7 @@ function staffShell(){
  const isAdm=U.role==="admin";const v=U.view;
  const sortA=v==="sort"||v==="s-req",annA=v==="ann-list"||v==="ann-form";
  const side=`<nav class="side" aria-label="القائمة الجانبية"><div class="st">الطلبات</div>
-  <a data-act="go-sort" class="${sortA?"on":""}" ${sortA?'aria-current="page"':""}><span aria-hidden="true">🗂️</span>فرز الطلبات<span class="cnt">${S.requests.filter(r=>r.status==="تحت الإجراء"&&(isAdm||r.stage===+U.role.slice(1))).length}</span></a>
+  <a data-act="go-sort" class="${sortA?"on":""}" ${sortA?'aria-current="page"':""}><span aria-hidden="true">🗂️</span>فرز الطلبات<span class="cnt">${S.requests.filter(r=>isOpen(r)&&(isAdm||r.stage===+U.role.slice(1))).length}</span></a>
   ${isAdm?`<div class="sep"></div><button type="button" class="fold" data-act="fold" aria-expanded="${U.sideOpen}"><span aria-hidden="true">${U.sideOpen?"📂":"📁"}</span>الزراعة البعلية<span style="margin-inline-start:auto" aria-hidden="true">${U.sideOpen?"▾":"◂"}</span></button>
   ${U.sideOpen?`<div class="sub"><a data-act="ann-list" class="${annA?"on":""}" ${annA?'aria-current="page"':""}><span aria-hidden="true">📄</span>إعلان عن مخططات</a></div>`:""}`:""}
  </nav>`;
@@ -1408,7 +1412,7 @@ function myReqsView(){
  </tbody></table></div></div></div></div>`;
 }
 function trackHtml(r){
- return `<div class="track">${STAGES.map((s,i)=>{let c="";if(r.status==="مكتمل"||i<r.stage)c="done";else if(i===r.stage&&r.status==="تحت الإجراء")c="cur";return `<span class="${c}">${s}</span>`}).join("")}</div>`;
+ return `<div class="track">${STAGES.map((s,i)=>{let c="";if(r.status==="مكتمل"||i<r.stage)c="done";else if(i===r.stage&&isOpen(r))c="cur";return `<span class="${c}">${s}</span>`}).join("")}</div>`;
 }
 function planBoxes(r){const a=annById(r.annId);return `<div class="ro-grid"><div class="ro"><div class="k">رقم الإعلان:</div><div class="v ltr">${r.annId}</div></div><div class="ro"><div class="k">المنطقة:</div><div class="v">${esc(a?annRegion(a):"")}</div></div><div class="ro"><div class="k">النشاط:</div><div class="v">${esc(a?a.activity:"")}</div></div><div class="ro"><div class="k">الإحداثيات:</div><div class="v ltr">${r.location.lat}, ${r.location.lng}</div></div></div>`}
 function historyHtml(r,ben){return `<ul class="tl">${r.history.filter(h=>!ben||h.pub).slice().reverse().map(h=>`<li><div class="when ltr">${h.at}</div><div class="what">${esc(ben&&h.pubText?h.pubText:h.action)}${ben?"":" — "+esc(h.by)}</div>${h.note?`<div class="note">${esc(h.note)}</div>`:""}</li>`).join("")}</ul>`}
@@ -1416,6 +1420,7 @@ function benReqView(){
  const r=S.requests.find(x=>x.no===U.reqNo);
  let alertH="";
  if(r.status==="مرفوض") alertH=`<div class="alert alert-err" role="status"><span class="ico">✕</span><div><b>نعتذر عن قبول طلبكم</b>نعتذر عن قبول طلبكم رقم <span class="ltr">${r.no}</span> على خدمة التقديم على الأراضي الزراعية البعلية. السبب: ${esc(r.reason)}. نشكر اهتمامكم.</div></div>`;
+ if(r.status==="موافقة مبدئية") alertH=`<div class="alert alert-ok" role="status"><span class="ico">✓</span><div><b>موافقة مبدئية</b>نفيدكم باختياركم في خدمة التقديم على الأراضي الزراعية البعلية، وصدور الموافقة المبدئية على طلبكم رقم <span class="ltr">${r.no}</span>. الموافقة الزراعية جاهزة للطباعة من قسم «المخرجات» أدناه، ويُرجى تمكين المراقب الميداني من زيارة الموقع عند طلب ذلك.</div></div>`;
  if(r.status==="مكتمل") alertH=`<div class="alert alert-ok" role="status"><span class="ico">✓</span><div><b>تم قبول طلبكم</b>نفيدكم بقبول طلبكم رقم <span class="ltr">${r.no}</span> على خدمة التقديم على الأراضي الزراعية البعلية. يمكنكم تحميل عقد الأرض من منصة نما.</div></div>`;
  const outputs=[];
  if(r.approval) outputs.push(`<li><span>الموافقة الزراعية رقم <span class="ltr">${r.approval.no}</span> — تاريخ الإصدار <span class="ltr">${r.approval.date}</span></span><button class="btn btn-primary btn-sm" data-act="print-appr" data-no="${r.no}">طباعة الموافقة الزراعية</button></li>`);
@@ -1570,18 +1575,18 @@ function sortView(){
  return `<div class="svc-page"><div class="container">${sortCrumb()}<div class="page-title"><h1>طلبات حملة الإعلان <span class="ltr">${a.id}</span></h1></div>
  <div class="card"><p class="muted" style="margin-top:0">${esc(a.desc)} · ${esc(annRegion(a))} · فترة التقديم: ${dualDate(a.start)} – ${dualDate(a.end)}</p><div class="grid">
   ${sel("ft-stage","المرحلة",f.stage,STAGES.map((x,i)=>[i,x]))}
-  ${sel("ft-status","حالة الطلب",f.status,["تحت الإجراء","مرفوض","مكتمل"].map(x=>[x,x]))}
+  ${sel("ft-status","حالة الطلب",f.status,["تحت الإجراء","موافقة مبدئية","مرفوض","مكتمل"].map(x=>[x,x]))}
   <div class="field"><label for="ft-no">رقم الطلب</label><input id="ft-no" class="ltr" value="${esc(f.no)}"></div>
   <div class="field"><label for="ft-nid">هوية مقدم الطلب</label><input id="ft-nid" class="ltr" inputmode="numeric" value="${esc(f.nid)}"></div>
  </div><div class="actions" style="justify-content:flex-start"><div class="grp"><button class="btn btn-primary" data-act="flt-go">بحث</button><button class="btn btn-outline" data-act="flt-clear">مسح</button></div></div></div>
  <div class="card"><h2>الطلبات <span class="muted">(${list.length})</span></h2><p class="help" style="margin-top:-8px">مرتبة حسب معايير الفرز: استيفاء الشروط، ثم تاريخ التقديم، ثم الأولوية، ثم عدم الاستفادة السابقة.${U.role==="admin"?" العرض للاطلاع فقط.":" الإجراء متاح على طلبات مرحلتك فقط."}</p>
  <div class="tbl-wrap"><table class="tbl tbl-c"><thead><tr><th scope="col">#</th><th scope="col">رقم الطلب</th><th scope="col">اسم المتقدم</th><th scope="col">هوية مقدم الطلب</th><th scope="col">تاريخ ووقت التقديم</th><th scope="col">الأولوية</th><th scope="col">الحالة والمرحلة</th><th scope="col">التفاصيل</th><th scope="col">إجراء سريع</th></tr></thead><tbody>
- ${list.length?list.map((r,k)=>{const mine=isS&&r.status==="تحت الإجراء"&&r.stage===+U.role.slice(1);return `<tr><td>${k+1}</td><td class="ltr">${r.no}</td><td>${esc(r.applicant.name)}</td><td class="ltr">${r.applicant.nid}</td><td class="ltr">${r.submittedAt}</td><td>${prioLabel(r)}</td><td>${statusTag(r,true)}</td><td><button class="btn btn-outline btn-sm" data-act="open-staff" data-no="${r.no}">عرض التفاصيل</button></td><td>${mine?`<select class="qa-sel" data-no="${r.no}" aria-label="إجراء سريع على الطلب ${r.no}" style="height:32px;border:1px solid var(--n400);border-radius:8px;font-family:inherit;font-size:14px;padding:0 8px"><option value="">اختر الإجراء</option><option value="approve">${actMeta(+U.role.slice(1),"approve").label}</option>${+U.role.slice(1)>0?`<option value="back">إعادة إلى مرحلة ${STAGES[+U.role.slice(1)-1]}</option>`:""}${canReject(+U.role.slice(1))?`<option value="reject">رفض الطلب</option>`:""}</select>`:`<span class="muted">—</span>`}</td></tr>`}).join(""):`<tr><td colspan="9" class="empty">لا توجد طلبات مطابقة.</td></tr>`}
+ ${list.length?list.map((r,k)=>{const mine=isS&&isOpen(r)&&r.stage===+U.role.slice(1);return `<tr><td>${k+1}</td><td class="ltr">${r.no}</td><td>${esc(r.applicant.name)}</td><td class="ltr">${r.applicant.nid}</td><td class="ltr">${r.submittedAt}</td><td>${prioLabel(r)}</td><td>${statusTag(r,true)}</td><td><button class="btn btn-outline btn-sm" data-act="open-staff" data-no="${r.no}">عرض التفاصيل</button></td><td>${mine?`<select class="qa-sel" data-no="${r.no}" aria-label="إجراء سريع على الطلب ${r.no}" style="height:32px;border:1px solid var(--n400);border-radius:8px;font-family:inherit;font-size:14px;padding:0 8px"><option value="">اختر الإجراء</option><option value="approve">${actMeta(+U.role.slice(1),"approve").label}</option>${+U.role.slice(1)>0?`<option value="back">إعادة إلى مرحلة ${STAGES[+U.role.slice(1)-1]}</option>`:""}${canReject(+U.role.slice(1))?`<option value="reject">رفض الطلب</option>`:""}</select>`:`<span class="muted">—</span>`}</td></tr>`}).join(""):`<tr><td colspan="9" class="empty">لا توجد طلبات مطابقة.</td></tr>`}
  </tbody></table></div></div></div></div>`;
 }
 function staffReqView(si){
  const r=S.requests.find(x=>x.no===U.reqNo);const a=r.applicant;
- const canAct=r.status==="تحت الإجراء"&&r.stage===si;
+ const canAct=isOpen(r)&&r.stage===si;
  return `<div class="svc-page"><div class="container">${sortCrumb(`<span class="ltr">${r.no}</span>`)}
  <div class="page-title"><h1>الطلب <span class="ltr">${r.no}</span></h1>${statusTag(r,true)}</div>
  <div class="card"><h2>مراحل الطلب</h2>${trackHtml(r)}${r.approval?`<div class="alert alert-ok"><span class="ico">✓</span><div>صدرت الموافقة الزراعية رقم <span class="ltr">${r.approval.no}</span> بتاريخ <span class="ltr">${r.approval.date}</span>.</div></div>`:""}</div>
@@ -1596,7 +1601,7 @@ function staffReqView(si){
  ${canAct?`<div class="card"><h2>الإجراء على الطلب – مرحلة ${STAGES[si]}</h2>
   <div class="field ${U.errors.reason?"has-err":""}"><label for="s-reason">ملاحظات الإجراء</label><textarea id="s-reason" aria-describedby="reason-err">${esc(U.reasonDraft||"")}</textarea>${U.errors.reason?errOf("reason"):`<span class="help">${canReject(si)?"إلزامية عند الرفض أو الإعادة إلى المرحلة السابقة.":"إلزامية عند الإعادة إلى المرحلة السابقة."}</span>`}</div>
   <div class="actions"><div class="grp"><button class="btn btn-outline" data-act="staff-home">رجوع</button></div><div class="grp">${canReject(si)?`<button class="btn btn-danger" data-act="s-do" data-a="reject">رفض الطلب</button>`:""}${si>0?`<button class="btn btn-outline" data-act="s-do" data-a="back">إعادة إلى مرحلة ${STAGES[si-1]}</button>`:""}<button class="btn btn-primary" data-act="s-do" data-a="approve">${actMeta(si,"approve").label}</button></div></div></div>`
- :`<div class="alert alert-info"><span class="ico">i</span><div>${si<0?"العرض للاطلاع فقط.":r.status==="تحت الإجراء"?"الطلب في مرحلة "+STAGES[r.stage]+"، والإجراء عليه متاح لموظف تلك المرحلة فقط.":"لا يوجد إجراء متاح على هذا الطلب."}</div></div>`}
+ :`<div class="alert alert-info"><span class="ico">i</span><div>${si<0?"العرض للاطلاع فقط.":isOpen(r)?"الطلب في مرحلة "+STAGES[r.stage]+"، والإجراء عليه متاح لموظف تلك المرحلة فقط.":"لا يوجد إجراء متاح على هذا الطلب."}</div></div>`}
  </div></div>`;
 }
 function actMeta(si,act){
@@ -1614,10 +1619,11 @@ function applyAct(r,si,act,note){
  const by=roleLabel("s"+si),at=nowStr(),lb=actMeta(si,act).label;
  if(act==="approve"){
   r.history.push({at,by,action:lb,note,pub:si===FINAL,pubText:si===FINAL?"الاعتماد النهائي للطلب وإصدار عقد الأرض":""});
-  if(si===0&&!r.approval){r.approval={no:"AGR-"+String(S.apprSeq++).padStart(4,"0"),date:todayISO()};r.history.push({at,by:"النظام",action:"إصدار الموافقة الزراعية",note:"",pub:true});notify(r.personaId,`تمت موافقة الفرع على طلبك رقم ${r.no}، ويمكنك طباعة الموافقة الزراعية من منصة نما.`)}
+  if(si===0&&!r.approval){r.approval={no:"AGR-"+String(S.apprSeq++).padStart(4,"0"),date:todayISO()};r.history.push({at,by:"النظام",action:"إصدار الموافقة الزراعية",note:"",pub:true});notify(r.personaId,`نفيدكم باختياركم في خدمة التقديم على الأراضي الزراعية البعلية، وصدور الموافقة المبدئية على طلبكم رقم ${r.no}. الموافقة الزراعية جاهزة للطباعة من تفاصيل الطلب في منصة نما، ويُرجى تمكين المراقب الميداني من زيارة الموقع عند طلب ذلك.`)}
+  if(si===0)r.status="موافقة مبدئية";
   if(si<FINAL){r.stage=si+1}
   else{r.status="مكتمل";r.contract=true;notify(r.personaId,`نفيدكم بقبول طلبكم رقم ${r.no} على خدمة التقديم على الأراضي الزراعية البعلية. يمكنكم تحميل عقد الأرض من منصة نما.`)}
- }else if(act==="back"){r.stage=si-1;r.history.push({at,by,action:"إعادة الطلب إلى مرحلة "+STAGES[si-1],note})
+ }else if(act==="back"){r.stage=si-1;if(si-1===0&&r.status==="موافقة مبدئية")r.status="تحت الإجراء";r.history.push({at,by,action:"إعادة الطلب إلى مرحلة "+STAGES[si-1],note})
  }else if(act==="return"){r.status="معاد للتعديل";r.reason=note;r.history.push({at,by,action:"إرجاع الطلب للمستفيد",note,pub:true,pubText:"إعادة الطلب للتعديل"});notify(r.personaId,`تمت إعادة طلبك رقم ${r.no} للتعديل. السبب: ${note}`)}
  else{r.status="مرفوض";r.reason=note;r.history.push({at,by,action:"رفض الطلب",note,pub:true});notify(r.personaId,`نعتذر عن قبول طلبكم رقم ${r.no} على خدمة التقديم على الأراضي الزراعية البعلية. السبب: ${note}. نشكر اهتمامكم.`)}
  save();
