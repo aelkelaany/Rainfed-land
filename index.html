@@ -1009,6 +1009,7 @@ const STAGES=["فرز الطلب","المراقبة الميدانية","اعت�
 const FINAL=STAGES.length-1;
 const OPEN=["تحت الإجراء","موافقة مبدئية"];
 function isOpen(r){return OPEN.includes(r.status)}
+const CROPS_DEFAULT="قمح - شعير";
 const PLOW=["تم الحرث","لم يتم الحرث","غير معروف"];
 const REGION="الحدود الشمالية";
 const REGIONS={"الرياض":["مدينة الرياض","محافظة الدرعية","محافظة الخرج","محافظة الدوادمي","محافظة المجمعة","محافظة القويعية","محافظة وادي الدواسر","محافظة الأفلاج","محافظة الزلفي","محافظة شقراء","محافظة حوطة بني تميم","محافظة عفيف","محافظة السليل","محافظة ضرماء","محافظة المزاحمية","محافظة رماح","محافظة ثادق","محافظة حريملاء","محافظة الحريق","محافظة الغاط","محافظة مرات","محافظة الدلم","محافظة الرين"],"مكة المكرمة":["مدينة مكة المكرمة","محافظة جده","محافظة الطائف","محافظة القنفذه","محافظة الليث","محافظة رابغ","محافظة الجموم","محافظة خليص","محافظة الكامل","محافظة الخرمة","محافظة رنيه","محافظة تربة","محافظة ميسان","محافظة المويه","محافظة أضم","محافظة العرضيات","محافظة بحره"],"المدينة المنورة":["مدينة المدينة المنورة","محافظة ينبع","محافظة العلا","محافظة المهد","محافظة بدر","محافظة خيبر","محافظة الحناكية","محافظة العيص","محافظة وادي الفرع"],"القصيم":["مدينة بريدة","محافظة عنيزة","محافظة الرس","محافظة المذنب","محافظة البكيرية","محافظة البدائع","محافظة الأسياح","محافظة النبهانية","محافظة عيون الجواء","محافظة رياض الخبراء","محافظة الشماسية","محافظة عقلة الصقور","محافظة ضرية","محافظة أبانات"],"المنطقة الشرقية":["مدينة الدمام","محافظة الإحساء","محافظة حفر الباطن","محافظة الجبيل","محافظة القطيف","محافظة الخبر","محافظة الخفجي","محافظة رأس تنورة","محافظة أبقيق","محافظة النعيرية","محافظة قرية العليا","محافظة العديد","محافظة البيضاء"],"عسير":["مدينة أبـها","محافظة خميس مشيط","محافظة بيشة","محافظة النماص","محافظة محايل","محافظة سراة عبيدة","محافظة تثليث","محافظة رجال ألمع","محافظة أحد رفيدة","محافظة ظهران الجنوب","محافظة بلقرن","محافظة المجاردة","محافظة تنومة","محافظة طريب","محافظة بارق","محافظة البرك","محافظة الحرجة","محافظة الأمواه","محافظة الفرشة"],"تبوك":["مدينة تبوك","محافظة الوجه","محافظة ضباء","محافظة تيماء","محافظة أملج","محافظة حقل","محافظة البدع"],"حائل":["مدينة حائل","محافظة بقعاء","محافظة الغزالة","محافظة الشنان","محافظة السليمي","محافظة الحائط","محافظة سميراء","محافظة الشملي","محافظة موقق"],"الحدود الشمالية":["مدينة عرعر","محافظة رفحاء","محافظة طريف","محافظة العويقيلة"],"جازان":["مدينة جازان","محافظة صبياء","محافظة أبو عريش","محافظة صامطة","محافظة الحرث","محافظة ضمد","محافظة الريث","محافظة بيش","محافظة جزر فرسان","محافظة الدائر","محافظة أحد المسارحة","محافظة العيدابي","محافظة العارضة","محافظة الدرب","محافظة هروب","محافظة فيفا","محافظة الطوال"],"نجران":["مدينة نجران","محافظة شرورة","محافظة حبونا","محافظة بدر الجنوب","محافظة يدمة","محافظة ثار","محافظة خباش"],"الباحة":["مدينة الباحة","محافظة بالجرشي","محافظة المندق","محافظة المخواة","محافظة العقيق","محافظة قلوه","محافظة القرى","محافظة بني حسن","محافظة غامد الزناد","محافظة الحجرة"],"الجوف":["مدينة سكاكا","محافظة القريات","محافظة دومة الجندل","محافظة طبرجل","محافظة صوير"]};
@@ -1089,7 +1090,7 @@ function mkSeedReq(no,q,anns,st){
  const done=status==="مكتمل"?STAGES.length:stage;
  for(let i=0;i<done;i++){r.history.push({at,by:lab(i),action:actMeta(i,"approve").label,note:"",pub:i===FINAL,pubText:i===FINAL?"الاعتماد النهائي للطلب وإصدار عقد الأرض":""});
   if(i===0){r.approval={no:"AGR-"+String(st.apprSeq++).padStart(4,"0"),date:todayISO(dOff)};r.history.push({at,by:"النظام",action:"إصدار الموافقة الزراعية",note:"",pub:true})}}
- if(done>=1)r.land={planIdx:0,plot:"ق-"+(10+(+no.slice(-2))),area:"20000"};
+ if(done>=1)r.land={planIdx:0,plot:"ق-"+(10+(+no.slice(-2))),area:"20000",crops:CROPS_DEFAULT};
  if(done>=2)r.report={plow:PLOW[0],repFile:"تقرير-الزيارة-الميدانية.pdf",pledgeFile:"التعهد-والإقرار.pdf"};
  if(status==="مكتمل")r.contract=true;
  if(status==="معاد للتعديل")r.history.push({at,by:lab(stage),action:"إرجاع الطلب للمستفيد",note:reason,pub:true,pubText:"إعادة الطلب للتعديل"});
@@ -1098,8 +1099,8 @@ function mkSeedReq(no,q,anns,st){
 }
 
 let S;
-function load(){try{const x=localStorage.getItem("rainfed-proto-v3");S=x?JSON.parse(x):seed()}catch(e){S=seed()}}
-function save(){try{localStorage.setItem("rainfed-proto-v3",JSON.stringify(S))}catch(e){}}
+function load(){try{const x=localStorage.getItem("rainfed-proto-v4");S=x?JSON.parse(x):seed()}catch(e){S=seed()}}
+function save(){try{localStorage.setItem("rainfed-proto-v4",JSON.stringify(S))}catch(e){}}
 load();
 
 /* UI state (not persisted) */
@@ -1630,13 +1631,14 @@ function applyAct(r,si,act,note){
 }
 function landCard(r,si,canAct){
  const a=annById(r.annId);
- if(canAct&&si===0){const L=U.landDraft&&U.landDraft.no===r.no?U.landDraft:{planIdx:"",plot:"",area:""};const e=U.errors;
+ if(canAct&&si===0){const L=U.landDraft&&U.landDraft.no===r.no?U.landDraft:{planIdx:"",plot:"",area:"",crops:CROPS_DEFAULT};const e=U.errors;
   return `<div class="card"><h2>بيانات الأرض الممنوحة</h2><p class="help" style="margin-top:-8px">إلزامية قبل الاعتماد، وتظهر في الموافقة الزراعية.</p><div class="grid">
   <div class="field ${e.lplan?"has-err":""}"><label for="l-plan">المخطط<span class="req" aria-hidden="true">*</span><span class="sr-only">إلزامي</span></label><select id="l-plan"><option value="">اختر</option>${a.plans.map((p,i)=>`<option value="${i}" ${String(L.planIdx)===String(i)?"selected":""}>${esc(p.planNo)} – ${esc(p.gov)} / ${esc(p.center)}</option>`).join("")}</select>${e.lplan?errOf("lplan"):`<span class="help">من مخططات الإعلان.</span>`}</div>
   <div class="field ${e.lplot?"has-err":""}"><label for="l-plot">رقم القطعة<span class="req" aria-hidden="true">*</span><span class="sr-only">إلزامي</span></label><input id="l-plot" value="${esc(L.plot)}">${errOf("lplot")}</div>
-  <div class="field ${e.larea?"has-err":""}"><label for="l-area">المساحة<span class="req" aria-hidden="true">*</span><span class="sr-only">إلزامي</span></label><input id="l-area" inputmode="numeric" value="${esc(L.area)}">${errOf("larea")}</div></div></div>`}
+  <div class="field ${e.larea?"has-err":""}"><label for="l-area">المساحة<span class="req" aria-hidden="true">*</span><span class="sr-only">إلزامي</span></label><input id="l-area" inputmode="numeric" value="${esc(L.area)}">${errOf("larea")}</div>
+  <div class="field ${e.lcrops?"has-err":""}"><label for="l-crops">نوع المحاصيل<span class="req" aria-hidden="true">*</span><span class="sr-only">إلزامي</span></label><input id="l-crops" value="${esc(L.crops)}">${errOf("lcrops")}</div></div></div>`}
  if(!r.land)return "";const p=a.plans[r.land.planIdx];
- return `<div class="card"><h2>بيانات الأرض الممنوحة</h2>${roGrid([["المخطط",p?p.planNo:""],["المحافظة / المركز",p?p.gov+" / "+p.center:""],["رقم القطعة",r.land.plot],["المساحة",r.land.area]])}</div>`;
+ return `<div class="card"><h2>بيانات الأرض الممنوحة</h2>${roGrid([["المخطط",p?p.planNo:""],["المحافظة / المركز",p?p.gov+" / "+p.center:""],["رقم القطعة",r.land.plot],["المساحة",r.land.area],["نوع المحاصيل",r.land.crops||CROPS_DEFAULT]])}</div>`;
 }
 function approvalCard(r){
  if(!r.approval)return "";
@@ -1655,24 +1657,24 @@ function reportCard(r,si,canAct){
  if(!r.report)return "";
  return `<div class="card"><h2>تقرير الزيارة الميدانية</h2>${roGrid([["حالة الحرث",r.report.plow]])}<ul class="att-list" style="margin-top:12px"><li><span>تقرير الزيارة الميدانية <span class="muted">(<span class="ltr">${esc(r.report.repFile)}</span>)</span></span><button class="btn btn-outline btn-sm" data-act="dl-rep">تحميل</button></li><li><span>التعهد والإقرار <span class="muted">(<span class="ltr">${esc(r.report.pledgeFile)}</span>)</span></span><button class="btn btn-outline btn-sm" data-act="dl-rep">تحميل</button></li></ul></div>`;
 }
-function landErrors(L){const e={};if(L.planIdx==="")e.lplan="اختر المخطط.";if(!String(L.plot).trim())e.lplot="أدخل رقم القطعة.";if(!String(L.area).trim())e.larea="أدخل المساحة.";else if(!/^\d+(\.\d+)?$/.test(String(L.area).trim()))e.larea="أدخل المساحة رقماً.";return e}
+function landErrors(L){const e={};if(L.planIdx==="")e.lplan="اختر المخطط.";if(!String(L.plot).trim())e.lplot="أدخل رقم القطعة.";if(!String(L.area).trim())e.larea="أدخل المساحة.";else if(!/^\d+(\.\d+)?$/.test(String(L.area).trim()))e.larea="أدخل المساحة رقماً.";if(!String(L.crops==null?"":L.crops).trim())e.lcrops="أدخل نوع المحاصيل.";return e}
 function staffAct(si,act){
  const r=S.requests.find(x=>x.no===U.reqNo);
  const note=(document.getElementById("s-reason")||{}).value||"";U.reasonDraft=note;
- let land=null;if(si===0&&act==="approve"){const g=id=>(document.getElementById(id)||{}).value||"";land={no:r.no,planIdx:g("l-plan"),plot:g("l-plot").trim(),area:g("l-area").trim()};U.landDraft=land;const le=landErrors(land);if(Object.keys(le).length){U.errors=le;render();focusErr();return}}
+ let land=null;if(si===0&&act==="approve"){const g=id=>(document.getElementById(id)||{}).value||"";land={no:r.no,planIdx:g("l-plan"),plot:g("l-plot").trim(),area:g("l-area").trim(),crops:g("l-crops").trim()};U.landDraft=land;const le=landErrors(land);if(Object.keys(le).length){U.errors=le;render();focusErr();return}}
  let rep=null;if(si===1&&act==="approve"){rep=repDraft(r);const re=repErrors(rep);if(Object.keys(re).length){U.errors=re;render();const f=document.querySelector(".has-err input");f&&f.focus();return}}
  if((act==="reject"||act==="back")&&!note.trim()){U.errors={reason:act==="back"?"أدخل سبب الإعادة إلى المرحلة السابقة.":"أدخل سبب الرفض."};render();focusErr();return}
  U.errors={};const m=actMeta(si,act);
  openModal(`<div class="m-hd" id="m-t">تأكيد ${m.label}</div><div class="m-bd">هل تريد ${m.label} رقم <span class="ltr">${r.no}</span>؟<br>${m.extra}</div>
   <div class="m-ft"><button class="btn ${act==="reject"?"btn-danger":"btn-primary"}" id="m-ok">تأكيد</button><button class="btn btn-outline" data-close>إلغاء</button></div>`,()=>{
-  if(land)r.land={planIdx:+land.planIdx,plot:land.plot,area:land.area};if(rep)r.report={plow:rep.plow,repFile:rep.repFile,pledgeFile:rep.pledgeFile};applyAct(r,si,act,note);U.reasonDraft="";U.landDraft=null;U.repDraft=null;U.view="sort";render();toast("تم تنفيذ الإجراء على الطلب "+r.no);
+  if(land)r.land={planIdx:+land.planIdx,plot:land.plot,area:land.area,crops:land.crops};if(rep)r.report={plow:rep.plow,repFile:rep.repFile,pledgeFile:rep.pledgeFile};applyAct(r,si,act,note);U.reasonDraft="";U.landDraft=null;U.repDraft=null;U.view="sort";render();toast("تم تنفيذ الإجراء على الطلب "+r.no);
  });
 }
 function quickAct(no,act){
  const r=S.requests.find(x=>x.no===no),si=+U.role.slice(1),m=actMeta(si,act),need=act!=="approve",needLand=si===0&&act==="approve",needRep=si===1&&act==="approve",an=annById(r.annId);
  const root=document.getElementById("modal-root");const prev=document.activeElement;
  root.innerHTML=`<div class="modal-bg"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="m-t"><div class="m-hd" id="m-t">تأكيد ${m.label}</div><div class="m-bd">هل تريد ${m.label} رقم <span class="ltr">${r.no}</span> لمقدم الطلب ${esc(r.applicant.name)}؟<br>${m.extra}
-  ${needLand?`<div style="margin-top:12px"><b style="font-size:14px">بيانات الأرض الممنوحة</b><div class="field" id="q-lplan-f" style="margin-top:8px"><label for="q-lplan">المخطط<span class="req" aria-hidden="true">*</span></label><select id="q-lplan"><option value="">اختر</option>${an.plans.map((p,i)=>`<option value="${i}">${esc(p.planNo)} – ${esc(p.gov)} / ${esc(p.center)}</option>`).join("")}</select></div><div class="field" id="q-lplot-f" style="margin-top:8px"><label for="q-lplot">رقم القطعة<span class="req" aria-hidden="true">*</span></label><input id="q-lplot"></div><div class="field" id="q-larea-f" style="margin-top:8px"><label for="q-larea">المساحة<span class="req" aria-hidden="true">*</span></label><input id="q-larea" inputmode="numeric"></div><span class="err-msg" id="q-lerr" role="alert" style="display:none"></span></div>`:""}
+  ${needLand?`<div style="margin-top:12px"><b style="font-size:14px">بيانات الأرض الممنوحة</b><div class="field" id="q-lplan-f" style="margin-top:8px"><label for="q-lplan">المخطط<span class="req" aria-hidden="true">*</span></label><select id="q-lplan"><option value="">اختر</option>${an.plans.map((p,i)=>`<option value="${i}">${esc(p.planNo)} – ${esc(p.gov)} / ${esc(p.center)}</option>`).join("")}</select></div><div class="field" id="q-lplot-f" style="margin-top:8px"><label for="q-lplot">رقم القطعة<span class="req" aria-hidden="true">*</span></label><input id="q-lplot"></div><div class="field" id="q-larea-f" style="margin-top:8px"><label for="q-larea">المساحة<span class="req" aria-hidden="true">*</span></label><input id="q-larea" inputmode="numeric"></div><div class="field" id="q-lcrops-f" style="margin-top:8px"><label for="q-lcrops">نوع المحاصيل<span class="req" aria-hidden="true">*</span></label><input id="q-lcrops" value="${CROPS_DEFAULT}"></div><span class="err-msg" id="q-lerr" role="alert" style="display:none"></span></div>`:""}
   ${needRep?`<div style="margin-top:12px"><b style="font-size:14px">تقرير الزيارة الميدانية</b><div class="field" id="q-rplow-f" style="margin-top:8px"><span class="lbl">حالة الحرث<span class="req" aria-hidden="true">*</span></span><div role="radiogroup" style="display:flex;gap:16px;flex-wrap:wrap">${PLOW.map((x,i)=>`<label class="chk"><input type="radio" name="q-rplow" value="${x}"> ${x}</label>`).join("")}</div></div><div class="field" id="q-rfile-f" style="margin-top:8px"><label for="q-rfile">تقرير الزيارة الميدانية<span class="req" aria-hidden="true">*</span></label><input type="file" id="q-rfile" style="padding-top:6px"></div><div class="field" id="q-rpledge-f" style="margin-top:8px"><label for="q-rpledge">التعهد والإقرار<span class="req" aria-hidden="true">*</span></label><input type="file" id="q-rpledge" style="padding-top:6px"></div><span class="err-msg" id="q-rerr" role="alert" style="display:none"></span></div>`:""}
   ${need?`<div class="field" id="q-f" style="margin-top:12px"><label for="q-reason">${act==="back"?"سبب الإعادة":act==="return"?"سبب الإرجاع":"سبب الرفض"}<span class="req" aria-hidden="true">*</span><span class="sr-only">إلزامي</span></label><textarea id="q-reason"></textarea><span class="help" id="q-h">إلزامي.</span></div>`:""}</div>
   <div class="m-ft"><button class="btn ${act==="reject"?"btn-danger":"btn-primary"}" id="q-ok">تأكيد</button><button class="btn btn-outline" id="q-x">إلغاء</button></div></div></div>`;
@@ -1680,7 +1682,7 @@ function quickAct(no,act){
  root.querySelector("#q-x").onclick=close;
  root.querySelector(".modal-bg").onkeydown=e=>{if(e.key==="Escape")close()};
  root.querySelector("#q-ok").onclick=()=>{const t=need?root.querySelector("#q-reason").value.trim():"";
-  let land=null;if(needLand){land={planIdx:root.querySelector("#q-lplan").value,plot:root.querySelector("#q-lplot").value.trim(),area:root.querySelector("#q-larea").value.trim()};const le=landErrors(land);["lplan","lplot","larea"].forEach(k=>root.querySelector("#q-"+k+"-f").classList.toggle("has-err",!!le[k]));if(Object.keys(le).length){const m2=root.querySelector("#q-lerr");m2.style.display="flex";m2.textContent=Object.values(le).join(" ");return}r.land={planIdx:+land.planIdx,plot:land.plot,area:land.area}}
+  let land=null;if(needLand){land={planIdx:root.querySelector("#q-lplan").value,plot:root.querySelector("#q-lplot").value.trim(),area:root.querySelector("#q-larea").value.trim(),crops:root.querySelector("#q-lcrops").value.trim()};const le=landErrors(land);["lplan","lplot","larea","lcrops"].forEach(k=>root.querySelector("#q-"+k+"-f").classList.toggle("has-err",!!le[k]));if(Object.keys(le).length){const m2=root.querySelector("#q-lerr");m2.style.display="flex";m2.textContent=Object.values(le).join(" ");return}r.land={planIdx:+land.planIdx,plot:land.plot,area:land.area,crops:land.crops}}
   if(needRep){const ck=root.querySelector('input[name="q-rplow"]:checked');const fn=id=>{const x=root.querySelector(id);return x&&x.files&&x.files[0]?x.files[0].name:""};const d={plow:ck?ck.value:"",repFile:fn("#q-rfile"),pledgeFile:fn("#q-rpledge")};const re=repErrors(d);[["rplow","#q-rplow-f"],["rfile","#q-rfile-f"],["rpledge","#q-rpledge-f"]].forEach(([k,id])=>root.querySelector(id).classList.toggle("has-err",!!re[k]));if(Object.keys(re).length){const m2=root.querySelector("#q-rerr");m2.style.display="flex";m2.textContent=Object.values(re).join(" ");return}r.report=d}
   if(need&&!t){root.querySelector("#q-f").classList.add("has-err");const h=root.querySelector("#q-h");h.className="err-msg";h.setAttribute("role","alert");h.textContent=act==="back"?"أدخل سبب الإعادة إلى المرحلة السابقة.":"أدخل سبب الرفض.";root.querySelector("#q-reason").focus();return}
   applyAct(r,si,act,t);root.innerHTML="";render();toast("تم تنفيذ الإجراء على الطلب "+r.no)};
@@ -1709,7 +1711,7 @@ function printApproval(no){
   <h2>"موافقة زراعة"</h2>
   <p>${pre}</p>
   <p><b>أولاً :</b> السماح للمواطن المذكور بياناته ادناه بزراعة المحاصيل البعلية وفق المخطط ورقم القطعة والمساحة المدونة في الجدول :</p>
-  <table class="tbl" style="border:1px solid var(--n300);margin:8px 0 12px"><tbody>${row("الاسم",esc(a.name))}${row("رقم الهوية",`<span class="ltr">${a.nid}</span>`)}${row("نوع المحاصيل","قمح - شعير")}${row("المخطط",esc(p?p.planNo:""))}${row("رقم القطعة",esc(L.plot||""))}${row("المساحة",esc(L.area||""))}</tbody></table>
+  <table class="tbl" style="border:1px solid var(--n300);margin:8px 0 12px"><tbody>${row("الاسم",esc(a.name))}${row("رقم الهوية",`<span class="ltr">${a.nid}</span>`)}${row("نوع المحاصيل",esc(L.crops||CROPS_DEFAULT))}${row("المخطط",esc(p?p.planNo:""))}${row("رقم القطعة",esc(L.plot||""))}${row("المساحة",esc(L.area||""))}</tbody></table>
   <p><b>ثانياً :</b> مدة الانتفاع بالأرض البعلية لموسم (${esc(an.season||"—")}م) فقط وغير قابلة للتمديد.</p>
   <p><b>ثالثاً :</b> على المتقدم بعد انتهاء الموسم تسليم الأرض خاليه من جميع الإنشاءات وأي إحداث فيها يتولى إزالته على نفقته الخاصة.</p>
   <p><b>رابعاً :</b> لا يحق للمواطن المذكور مطالبة الوزارة بأية تعويضات -أيا كانت- ناتجة عن هذا القرار وعن أية أضرار ناجمة عن انخفاض معدل سقوط الأمطار وغيرها.</p>
