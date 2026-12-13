@@ -1112,8 +1112,8 @@ function mkSeedReq(no,q,anns,st){
 }
 
 let S;
-function load(){try{const x=localStorage.getItem("rainfed-proto-v6");S=x?JSON.parse(x):seed()}catch(e){S=seed()}}
-function save(){try{localStorage.setItem("rainfed-proto-v6",JSON.stringify(S))}catch(e){}}
+function load(){try{const x=localStorage.getItem("rainfed-proto-v7");S=x?JSON.parse(x):seed()}catch(e){S=seed()}}
+function save(){try{localStorage.setItem("rainfed-proto-v7",JSON.stringify(S))}catch(e){}}
 load();
 
 /* UI state (not persisted) */
@@ -1730,7 +1730,7 @@ function printApproval(no){
   <p><b>ثالثاً :</b> على المتقدم بعد انتهاء الموسم تسليم الأرض خاليه من جميع الإنشاءات وأي إحداث فيها يتولى إزالته على نفقته الخاصة.</p>
   <p><b>رابعاً :</b> لا يحق للمواطن المذكور مطالبة الوزارة بأية تعويضات -أيا كانت- ناتجة عن هذا القرار وعن أية أضرار ناجمة عن انخفاض معدل سقوط الأمطار وغيرها.</p>
   <div class="grid-2" style="margin-top:16px"><div>المراقب :</div><div>توقيع المستلم :</div></div>
-  <p style="margin-top:12px"><b>تم الحرث</b></p>
+  ${fin?`<p style="margin-top:12px"><b>تم الحرث</b></p>`:""}
   <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-top:12px;flex-wrap:wrap"><div><b>معتمد</b><br>تصديق مدير إدارة الأراضي<br>والمعلومات الجيومكانية الختم :<br>ناصر مشعل العنزي</div></div>
   ${fin?`<div class="grid-3" style="margin-top:16px;align-items:center;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px"><div><div class="k" style="font-size:12px;font-weight:600;margin-bottom:6px">الختم:</div><div class="stamp-box">ختم إلكتروني</div></div><div><div class="k" style="font-size:12px;font-weight:600;margin-bottom:6px">توقيع إلكتروني:</div><div class="sig-box">توقيع إلكتروني</div></div>
   <div><div class="k" style="font-size:12px;font-weight:600;margin-bottom:6px">رمز التحقق QR:</div><div class="qr" aria-label="رمز التحقق">${qr}</div></div></div>`:""}
