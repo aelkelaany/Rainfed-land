@@ -910,7 +910,6 @@ table.tbl{width:100%;border-collapse:collapse;font-size:14px;line-height:20px}
 .doc-sheet .doc-hd{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid var(--p600);padding-bottom:12px;margin-bottom:16px}
 .doc-sheet .doc-hd img{height:54px}
 .doc-sheet h2{text-align:center;color:var(--p800);font-size:20px;margin:0 0 16px}
-.doc-badge{display:inline-block;margin:4px 0 8px;padding:2px 12px;border:1px solid var(--warn700);color:var(--warn700);background:var(--warn100);border-radius:999px;font-size:13px;font-weight:600}
 .stamp-box{height:72px;width:72px;border:2px solid var(--p700);border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--p700);font-size:11px;font-weight:600;text-align:center;margin-inline:auto}
 .sig-box{height:72px;border:1px dashed var(--n400);border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--n500);font-size:12px}
 .qr{width:96px;height:96px;border:1px solid var(--n300);display:grid;grid-template-columns:repeat(8,1fr);padding:4px;gap:1px}
@@ -1112,8 +1111,8 @@ function mkSeedReq(no,q,anns,st){
 }
 
 let S;
-function load(){try{const x=localStorage.getItem("rainfed-proto-v8");S=x?JSON.parse(x):seed()}catch(e){S=seed()}}
-function save(){try{localStorage.setItem("rainfed-proto-v8",JSON.stringify(S))}catch(e){}}
+function load(){try{const x=localStorage.getItem("rainfed-proto-v10");S=x?JSON.parse(x):seed()}catch(e){S=seed()}}
+function save(){try{localStorage.setItem("rainfed-proto-v10",JSON.stringify(S))}catch(e){}}
 load();
 
 /* UI state (not persisted) */
@@ -1434,10 +1433,10 @@ function benReqView(){
  const r=S.requests.find(x=>x.no===U.reqNo);
  let alertH="";
  if(r.status==="مرفوض") alertH=`<div class="alert alert-err" role="status"><span class="ico">✕</span><div><b>نعتذر عن قبول طلبكم</b>نعتذر عن قبول طلبكم رقم <span class="ltr">${r.no}</span> على خدمة التقديم على الأراضي الزراعية البعلية. السبب: ${esc(r.reason)}. نشكر اهتمامكم.</div></div>`;
- if(r.status==="موافقة مبدئية") alertH=`<div class="alert alert-ok" role="status"><span class="ico">✓</span><div><b>موافقة مبدئية</b>نفيدكم باختياركم في خدمة التقديم على الأراضي الزراعية البعلية، وصدور الموافقة المبدئية على طلبكم رقم <span class="ltr">${r.no}</span>. الموافقة الزراعية جاهزة للطباعة من قسم «المخرجات» أدناه، ويُرجى تمكين المراقب الميداني من زيارة الموقع عند طلب ذلك.</div></div>`;
+ if(r.status==="موافقة مبدئية") alertH=`<div class="alert alert-ok" role="status"><span class="ico">✓</span><div><b>موافقة مبدئية</b>نفيدكم باختياركم في خدمة التقديم على الأراضي الزراعية البعلية، وصدور الموافقة المبدئية على طلبكم رقم <span class="ltr">${r.no}</span>. يُرجى تمكين المراقب الميداني من زيارة الموقع عند طلب ذلك.</div></div>`;
  if(r.status==="مكتمل") alertH=`<div class="alert alert-ok" role="status"><span class="ico">✓</span><div><b>تم قبول طلبكم</b>نفيدكم بقبول طلبكم رقم <span class="ltr">${r.no}</span> على خدمة التقديم على الأراضي الزراعية البعلية. الموافقة الزراعية النهائية مختومة وموقعة إلكترونياً، ويمكنكم طباعتها من قسم «المخرجات» أدناه.</div></div>`;
  const outputs=[];
- if(r.approval) outputs.push(`<li><span>الموافقة الزراعية (${r.status==="مكتمل"?"نهائية – مختومة وموقعة إلكترونياً":"مبدئية"}) رقم <span class="ltr">${r.approval.no}</span> — تاريخ الإصدار <span class="ltr">${r.approval.date}</span></span><button class="btn btn-primary btn-sm" data-act="print-appr" data-no="${r.no}">طباعة الموافقة الزراعية</button></li>`);
+ if(r.approval&&r.status==="مكتمل") outputs.push(`<li><span>الموافقة الزراعية (${r.status==="مكتمل"?"نهائية – مختومة وموقعة إلكترونياً":"مبدئية"}) رقم <span class="ltr">${r.approval.no}</span> — تاريخ الإصدار <span class="ltr">${r.approval.date}</span></span><button class="btn btn-primary btn-sm" data-act="print-appr" data-no="${r.no}">طباعة الموافقة الزراعية</button></li>`);
  return `<div class="svc-page"><div class="container">${crumb(`<a data-act="my-reqs">طلباتي</a><span>›</span><span class="ltr">${r.no}</span>`)}
  <div class="page-title"><h1>الطلب <span class="ltr">${r.no}</span></h1>${statusTag(r)}</div>${alertH}
 
@@ -1632,7 +1631,7 @@ function applyAct(r,si,act,note){
  const by=roleLabel("s"+si),at=nowStr(),lb=actMeta(si,act).label;
  if(act==="approve"){
   r.history.push({at,by,action:lb,note,pub:si===FINAL,pubText:si===FINAL?"الاعتماد النهائي للطلب وإصدار الموافقة الزراعية النهائية":""});
-  if(si===0&&!r.approval){r.approval={no:"AGR-"+String(S.apprSeq++).padStart(4,"0"),date:todayISO()};r.history.push({at,by:"النظام",action:"إصدار الموافقة الزراعية",note:"",pub:true});notify(r.personaId,`نفيدكم باختياركم في خدمة التقديم على الأراضي الزراعية البعلية، وصدور الموافقة المبدئية على طلبكم رقم ${r.no}. الموافقة الزراعية جاهزة للطباعة من تفاصيل الطلب في منصة نما، ويُرجى تمكين المراقب الميداني من زيارة الموقع عند طلب ذلك.`)}
+  if(si===0&&!r.approval){r.approval={no:"AGR-"+String(S.apprSeq++).padStart(4,"0"),date:todayISO()};r.history.push({at,by:"النظام",action:"إصدار الموافقة الزراعية",note:"",pub:true});notify(r.personaId,`نفيدكم باختياركم في خدمة التقديم على الأراضي الزراعية البعلية، وصدور الموافقة المبدئية على طلبكم رقم ${r.no}. يُرجى تمكين المراقب الميداني من زيارة الموقع عند طلب ذلك.`)}
   if(si===0)r.status="موافقة مبدئية";
   if(si<FINAL){r.stage=si+1}
   else{r.status="مكتمل";r.contract=true;if(r.approval)r.approval.finalDate=todayISO();notify(r.personaId,`نفيدكم بقبول طلبكم رقم ${r.no} على خدمة التقديم على الأراضي الزراعية البعلية. الموافقة الزراعية النهائية مختومة وموقعة إلكترونياً، ويمكنكم طباعتها من تفاصيل الطلب في منصة نما.`)}
@@ -1654,7 +1653,7 @@ function landCard(r,si,canAct){
 }
 function approvalCard(r){
  if(!r.approval)return "";
- return `<div class="card"><h2>الموافقة الزراعية</h2>${roGrid([["رقم الموافقة",`<span class="ltr">${esc(r.approval.no)}</span>`],["تاريخ الإصدار",`<span class="ltr">${esc(r.approval.date)}</span>`],["نوع النسخة",r.status==="مكتمل"?"نهائية – مختومة وموقعة إلكترونياً":"مبدئية – دون ختم أو توقيع"]].concat(r.approval.finalDate?[["تاريخ الاعتماد النهائي",`<span class="ltr">${esc(r.approval.finalDate)}</span>`]]:[]))}<div style="margin-top:12px"><button class="btn btn-primary btn-sm" data-act="print-appr" data-no="${r.no}">طباعة الموافقة الزراعية</button></div></div>`;
+ return `<div class="card"><h2>الموافقة الزراعية</h2>${roGrid([["رقم الموافقة",`<span class="ltr">${esc(r.approval.no)}</span>`],["تاريخ الإصدار",`<span class="ltr">${esc(r.approval.date)}</span>`],["نوع النسخة",r.status==="مكتمل"?"نهائية – مختومة وموقعة إلكترونياً":"مبدئية – دون ختم أو توقيع"]].concat(r.approval.finalDate?[["تاريخ الاعتماد النهائي",`<span class="ltr">${esc(r.approval.finalDate)}</span>`]]:[]))}${r.status==="مكتمل"?`<div style="margin-top:12px"><button class="btn btn-primary btn-sm" data-act="print-appr" data-no="${r.no}">طباعة الموافقة الزراعية</button></div>`:""}</div>`;
 }
 function canReject(si){return si!==1}
 function repDraft(r){if(!U.repDraft||U.repDraft.no!==r.no)U.repDraft={no:r.no,plow:"",repFile:"",pledgeFile:""};return U.repDraft}
@@ -1714,14 +1713,12 @@ function openModal(html,onOk,wide){
 }
 function hDate(iso){if(!iso)return "";const h=hParts(d0(iso));return `${pad(h.day)}/${pad(h.month)}/${h.year}هـ`}
 function printApproval(no){
- const r=S.requests.find(x=>x.no===no);const a=r.applicant;const an=annById(r.annId);const L=r.land||{};const p=an&&L.planIdx!=null?an.plans[L.planIdx]:null;
+ const r=S.requests.find(x=>x.no===no);if(!r||r.status!=="مكتمل"||!r.approval)return;const a=r.applicant;const an=annById(r.annId);const L=r.land||{};const p=an&&L.planIdx!=null?an.plans[L.planIdx]:null;
  const qr=Array.from({length:64},(_,i)=>`<i class="${((i*7+no.length*3)%5<2)?"w":""}"></i>`).join("");
  const pre=esc((an.preamble||"").replace(/\{رقم الخطاب\}/g,an.letterNo||"—").replace(/\{تاريخ الخطاب\}/g,hDate(an.letterDate)||"—"));
  const row=(k,v)=>`<tr><th scope="row" style="width:30%;background:var(--n50)">${k}</th><td>${v}</td></tr>`;
- const fin=r.status==="مكتمل";
- openModal(`<div class="m-hd" id="m-t">نموذج الموافقة الزراعية – ${fin?"النسخة النهائية":"النسخة المبدئية"}</div><div class="m-bd"><div id="print-area"><div class="doc-sheet" style="font-size:14px;line-height:26px">
-  <div class="doc-hd"><img src="${IMG.mewa}" alt="وزارة البيئة والمياه والزراعة"><div style="text-align:end;font-size:12px">رقم الموافقة: <span class="ltr">${r.approval.no}</span><br>تاريخ الإصدار: ${dualDate(r.approval.date)}${fin&&r.approval.finalDate?`<br>تاريخ الاعتماد النهائي: ${dualDate(r.approval.finalDate)}`:""}</div></div>
-  ${fin?"":`<div class="doc-badge" role="note">موافقة مبدئية</div>`}
+ openModal(`<div class="m-hd" id="m-t">نموذج الموافقة الزراعية</div><div class="m-bd"><div id="print-area"><div class="doc-sheet" style="font-size:14px;line-height:26px">
+  <div class="doc-hd"><img src="${IMG.mewa}" alt="وزارة البيئة والمياه والزراعة"><div style="text-align:end;font-size:12px">رقم الموافقة: <span class="ltr">${r.approval.no}</span><br>تاريخ الإصدار: ${dualDate(r.approval.date)}${r.approval.finalDate?`<br>تاريخ الاعتماد النهائي: ${dualDate(r.approval.finalDate)}`:""}</div></div>
   <h2>"موافقة زراعة"</h2>
   <p>${pre}</p>
   <p><b>أولاً :</b> السماح للمواطن المذكور بياناته ادناه بزراعة المحاصيل البعلية وفق المخطط ورقم القطعة والمساحة المدونة في الجدول :</p>
@@ -1729,11 +1726,11 @@ function printApproval(no){
   <p><b>ثانياً :</b> مدة الانتفاع بالأرض البعلية لموسم (${esc(an.season||"—")}م) فقط وغير قابلة للتمديد.</p>
   <p><b>ثالثاً :</b> على المتقدم بعد انتهاء الموسم تسليم الأرض خاليه من جميع الإنشاءات وأي إحداث فيها يتولى إزالته على نفقته الخاصة.</p>
   <p><b>رابعاً :</b> لا يحق للمواطن المذكور مطالبة الوزارة بأية تعويضات -أيا كانت- ناتجة عن هذا القرار وعن أية أضرار ناجمة عن انخفاض معدل سقوط الأمطار وغيرها.</p>
-  ${fin?`<div class="grid-2" style="margin-top:16px"><div>المراقب :</div><div>توقيع المستلم :</div></div>`:""}
-  ${fin?`<p style="margin-top:12px"><b>تم الحرث</b></p>`:""}
-  ${fin?`<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-top:12px;flex-wrap:wrap"><div><b>معتمد</b><br>تصديق مدير إدارة الأراضي<br>والمعلومات الجيومكانية الختم :<br>ناصر مشعل العنزي</div></div>`:""}
-  ${fin?`<div class="grid-3" style="margin-top:16px;align-items:center;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px"><div><div class="k" style="font-size:12px;font-weight:600;margin-bottom:6px">الختم:</div><div class="stamp-box">ختم إلكتروني</div></div><div><div class="k" style="font-size:12px;font-weight:600;margin-bottom:6px">توقيع إلكتروني:</div><div class="sig-box">توقيع إلكتروني</div></div>
-  <div><div class="k" style="font-size:12px;font-weight:600;margin-bottom:6px">رمز التحقق QR:</div><div class="qr" aria-label="رمز التحقق">${qr}</div></div></div>`:""}
+  <div class="grid-2" style="margin-top:16px"><div>المراقب :</div><div>توقيع المستلم :</div></div>
+  <p style="margin-top:12px"><b>تم الحرث</b></p>
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-top:12px;flex-wrap:wrap"><div><b>معتمد</b><br>تصديق مدير إدارة الأراضي<br>والمعلومات الجيومكانية الختم :<br>ناصر مشعل العنزي</div></div>
+  <div class="grid-3" style="margin-top:16px;align-items:center;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px"><div><div class="k" style="font-size:12px;font-weight:600;margin-bottom:6px">الختم:</div><div class="stamp-box">ختم إلكتروني</div></div><div><div class="k" style="font-size:12px;font-weight:600;margin-bottom:6px">توقيع إلكتروني:</div><div class="sig-box">توقيع إلكتروني</div></div>
+  <div><div class="k" style="font-size:12px;font-weight:600;margin-bottom:6px">رمز التحقق QR:</div><div class="qr" aria-label="رمز التحقق">${qr}</div></div></div>
  </div></div></div><div class="m-ft"><button class="btn btn-primary" id="m-print">طباعة / تحميل PDF</button><button class="btn btn-outline" data-close>إغلاق</button></div>`,null,true);
 }
 
