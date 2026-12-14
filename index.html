@@ -906,6 +906,7 @@ table.tbl{width:100%;border-collapse:collapse;font-size:14px;line-height:20px}
 .nafath .logo-txt{font-size:24px;font-weight:700;color:var(--p700);margin-bottom:8px}
 
 /* approval print */
+.st-wrap .tag{white-space:normal}
 .doc-sheet{border:1px solid var(--n300);border-radius:8px;padding:24px}
 .doc-sheet .doc-hd{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid var(--p600);padding-bottom:12px;margin-bottom:16px}
 .doc-sheet .doc-hd img{height:54px}
@@ -1111,8 +1112,8 @@ function mkSeedReq(no,q,anns,st){
 }
 
 let S;
-function load(){try{const x=localStorage.getItem("rainfed-proto-v10");S=x?JSON.parse(x):seed()}catch(e){S=seed()}}
-function save(){try{localStorage.setItem("rainfed-proto-v10",JSON.stringify(S))}catch(e){}}
+function load(){try{const x=localStorage.getItem("rainfed-proto-v11");S=x?JSON.parse(x):seed()}catch(e){S=seed()}}
+function save(){try{localStorage.setItem("rainfed-proto-v11",JSON.stringify(S))}catch(e){}}
 load();
 
 /* UI state (not persisted) */
@@ -1208,9 +1209,10 @@ function sortCrumb(extra){const sv=U.sv||{};const a=sv.ann?annById(sv.ann):null;
  return h+`</nav>`}
 function staffShell(){
  const isAdm=U.role==="admin";const v=U.view;
- const sortA=v==="sort"||v==="s-req",annA=v==="ann-list"||v==="ann-form";
+ const fromS=U.from==="search";const srchA=v==="search"||(v==="s-req"&&fromS);const sortA=v==="sort"||(v==="s-req"&&!fromS),annA=v==="ann-list"||v==="ann-form";
  const side=`<nav class="side" aria-label="القائمة الجانبية"><div class="st">الطلبات</div>
   <a data-act="go-sort" class="${sortA?"on":""}" ${sortA?'aria-current="page"':""}><span aria-hidden="true">🗂️</span>فرز الطلبات<span class="cnt">${S.requests.filter(r=>isOpen(r)&&(isAdm||r.stage===+U.role.slice(1))).length}</span></a>
+  <a data-act="go-search" class="${srchA?"on":""}" ${srchA?'aria-current="page"':""}><span aria-hidden="true">🔎</span>البحث في الطلبات</a>
   ${isAdm?`<div class="sep"></div><button type="button" class="fold" data-act="fold" aria-expanded="${U.sideOpen}"><span aria-hidden="true">${U.sideOpen?"📂":"📁"}</span>الزراعة البعلية<span style="margin-inline-start:auto" aria-hidden="true">${U.sideOpen?"▾":"◂"}</span></button>
   ${U.sideOpen?`<div class="sub"><a data-act="ann-list" class="${annA?"on":""}" ${annA?'aria-current="page"':""}><span aria-hidden="true">📄</span>إعلان عن مخططات</a></div>`:""}`:""}
  </nav>`;
@@ -1563,8 +1565,8 @@ function validateAnn(){
 }
 
 /* ================= STAFF ================= */
-function staffBody(si){return U.view==="s-req"?staffReqView(si):sortView()}
-function adminBodyX(){return U.view==="ann-form"?annFormView():U.view==="ann-list"?annListView():U.view==="s-req"?staffReqView(-1):sortView()}
+function staffBody(si){return U.view==="s-req"?staffReqView(si):U.view==="search"?searchView():sortView()}
+function adminBodyX(){return U.view==="ann-form"?annFormView():U.view==="ann-list"?annListView():U.view==="s-req"?staffReqView(-1):U.view==="search"?searchView():sortView()}
 function sortView(){
  const sv=U.sv||(U.sv={ann:null,plan:null,region:"",q:""});
  const isS=U.role[0]==="s";const t=todayISO();
@@ -1596,10 +1598,30 @@ function sortView(){
  ${list.length?list.map((r,k)=>{const mine=isS&&isOpen(r)&&r.stage===+U.role.slice(1);return `<tr><td>${k+1}</td><td class="ltr">${r.no}</td><td>${esc(r.applicant.name)}</td><td class="ltr">${r.applicant.nid}</td><td class="ltr">${r.submittedAt}</td><td>${prioLabel(r)}</td><td>${statusTag(r,true)}</td><td><button class="btn btn-outline btn-sm" data-act="open-staff" data-no="${r.no}">عرض التفاصيل</button></td><td>${mine?`<select class="qa-sel" data-no="${r.no}" aria-label="إجراء سريع على الطلب ${r.no}" style="height:32px;border:1px solid var(--n400);border-radius:8px;font-family:inherit;font-size:14px;padding:0 8px"><option value="">اختر الإجراء</option><option value="approve">${actMeta(+U.role.slice(1),"approve").label}</option>${+U.role.slice(1)>0?`<option value="back">إعادة إلى مرحلة ${STAGES[+U.role.slice(1)-1]}</option>`:""}${canReject(+U.role.slice(1))?`<option value="reject">رفض الطلب</option>`:""}</select>`:`<span class="muted">—</span>`}</td></tr>`}).join(""):`<tr><td colspan="9" class="empty">لا توجد طلبات مطابقة.</td></tr>`}
  </tbody></table></div></div></div></div>`;
 }
+function searchCrumb(extra){return `<nav class="breadcrumb" aria-label="مسار الصفحة"><span>النافذة الموحدة</span><span>›</span>${extra?`<a data-act="go-search">البحث في الطلبات</a><span>›</span><span aria-current="page">${extra}</span>`:`<span aria-current="page">البحث في الطلبات</span>`}</nav>`}
+function searchList(){const q=U.qs||{};return S.requests.filter(r=>{const a=annById(r.annId);return (!q.region||(a&&annRegions(a).includes(q.region)))&&(!q.ann||r.annId===q.ann)&&(!q.no||r.no.includes(q.no.trim().toUpperCase()))&&(!q.nid||r.applicant.nid.includes(q.nid.trim()))&&(q.stage===undefined||q.stage===""||(r.status!=="مكتمل"&&String(r.stage)===q.stage))&&(!q.status||r.status===q.status)}).sort((a,b)=>b.submittedAt.localeCompare(a.submittedAt)||b.no.localeCompare(a.no))}
+function searchView(){
+ const q=U.qs||(U.qs={region:"",ann:"",no:"",nid:"",stage:"",status:""});const list=searchList();
+ const regions=[...new Set(S.announcements.flatMap(a=>annRegions(a)))];
+ const sel=(id,lab,val,opts)=>`<div class="field"><label for="${id}">${lab}</label><select id="${id}"><option value="">الكل</option>${opts.map(o=>`<option value="${esc(o[0])}" ${String(val)===String(o[0])?"selected":""}>${esc(o[1])}</option>`).join("")}</select></div>`;
+ return `<div class="svc-page"><div class="container">${searchCrumb()}<div class="page-title"><h1>البحث في الطلبات</h1></div>
+ <div class="card"><h2>معايير البحث</h2><div class="grid">
+  ${sel("qs-region","المنطقة",q.region,regions.map(x=>[x,x]))}
+  ${sel("qs-ann","حملة الإعلان",q.ann,S.announcements.map(a=>[a.id,a.id+" – "+a.desc]))}
+  <div class="field"><label for="qs-no">رقم الطلب</label><input id="qs-no" class="ltr" value="${esc(q.no)}"></div>
+  <div class="field"><label for="qs-nid">هوية مقدم الطلب</label><input id="qs-nid" class="ltr" inputmode="numeric" value="${esc(q.nid)}"></div>
+  ${sel("qs-stage","المرحلة",q.stage,STAGES.map((x,i)=>[i,x]))}
+  ${sel("qs-status","حالة الطلب",q.status,["تحت الإجراء","موافقة مبدئية","مرفوض","مكتمل"].map(x=>[x,x]))}
+ </div><div class="actions" style="justify-content:flex-start"><div class="grp"><button class="btn btn-primary" data-act="qs-go">بحث</button><button class="btn btn-outline" data-act="qs-clear">مسح</button></div></div></div>
+ <div class="card"><h2>نتائج البحث <span class="muted">(${list.length})</span></h2>
+ <div class="tbl-wrap"><table class="tbl tbl-c"><thead><tr><th scope="col">#</th><th scope="col">رقم الطلب</th><th scope="col">اسم المتقدم</th><th scope="col">هوية مقدم الطلب</th><th scope="col">حملة الإعلان</th><th scope="col">تاريخ ووقت التقديم</th><th scope="col">الحالة والمرحلة</th><th scope="col">التفاصيل</th><th scope="col">الموافقة الزراعية</th></tr></thead><tbody>
+ ${list.length?list.map((r,k)=>{const a=annById(r.annId);const canP=r.status==="مكتمل"&&r.approval;return `<tr><td>${k+1}</td><td class="ltr">${r.no}</td><td>${esc(r.applicant.name)}</td><td class="ltr">${r.applicant.nid}</td><td><span class="ltr">${esc(r.annId)}</span><br><span class="muted" style="font-size:12px">${esc(a?annRegion(a):"")}</span></td><td class="ltr">${r.submittedAt}</td><td class="st-wrap">${statusTag(r,true)}</td><td><button class="btn btn-outline btn-sm" data-act="open-staff" data-from="search" data-no="${r.no}">عرض التفاصيل</button></td><td>${canP?`<button class="btn btn-primary btn-sm" data-act="print-appr" data-no="${r.no}">طباعة الموافقة</button>`:`<span class="muted">—</span>`}</td></tr>`}).join(""):`<tr><td colspan="9" class="empty">لا توجد طلبات مطابقة لمعايير البحث.</td></tr>`}
+ </tbody></table></div></div></div></div>`;
+}
 function staffReqView(si){
  const r=S.requests.find(x=>x.no===U.reqNo);const a=r.applicant;
  const canAct=isOpen(r)&&r.stage===si;
- return `<div class="svc-page"><div class="container">${sortCrumb(`<span class="ltr">${r.no}</span>`)}
+ return `<div class="svc-page"><div class="container">${U.from==="search"?searchCrumb(`<span class="ltr">${r.no}</span>`):sortCrumb(`<span class="ltr">${r.no}</span>`)}
  <div class="page-title"><h1>الطلب <span class="ltr">${r.no}</span></h1>${statusTag(r,true)}</div>
  <div class="card"><h2>مراحل الطلب</h2>${trackHtml(r)}${r.approval?`<div class="alert alert-ok"><span class="ico">✓</span><div>صدرت الموافقة الزراعية رقم <span class="ltr">${r.approval.no}</span> بتاريخ <span class="ltr">${r.approval.date}</span>.</div></div>`:""}</div>
  <div class="card"><h2>البيانات المسترجعة</h2>${retrievedBoxes(a)}</div>
@@ -1744,6 +1766,7 @@ function bind(){
  document.querySelectorAll("[data-act]").forEach(el=>el.addEventListener("click",ev=>{ev.preventDefault();act(el.dataset.act,el)}));
  const ag=$("#agree");if(ag)ag.onchange=e=>{U.draft.agree=e.target.checked;if(e.target.checked)delete U.errors.agree};
  document.querySelectorAll("#ft-no,#ft-nid").forEach(x=>x.onkeydown=e=>{if(e.key==="Enter")act("flt-go",x)});
+ document.querySelectorAll("#qs-no,#qs-nid").forEach(x=>x.onkeydown=e=>{if(e.key==="Enter")act("qs-go",x)});
  const svq=$("#sv-q");if(svq)svq.onkeydown=e=>{if(e.key==="Enter")act("sv-search",svq)};
  document.querySelectorAll(".qa-sel").forEach(x=>x.onchange=()=>{if(x.value)quickAct(x.dataset.no,x.value)});
  const es=$("#emp-scn");if(es)es.onchange=e=>{const v=e.target.value;U.errors={};U.dp=null;U.reasonDraft="";if(v){U.staffRole=v;U.role=v;U.staffIn=true;U.f=null;U.sv=null;U.view=v==="admin"?"ann-list":"sort"}else{U.staffIn=false;U.staffRole=null;U.view="sso"}render()};
@@ -1795,8 +1818,11 @@ function act(a,el){
   case "add-plan":U.annForm.plans.push({region:(U.annForm.plans[U.annForm.plans.length-1]||{}).region||"",gov:"",center:"",planNo:"",activity:""});render();break;
   case "rm-plan":U.annForm.plans.splice(+el.dataset.i,1);render();break;
   case "save-ann":if(!validateAnn()){render();focusErr();return}{const f=U.annForm;S.announcements.push({id:String(S.annSeq++),created:todayISO(),letterNo:f.letterNo.trim(),letterDate:f.letterDate,season:f.season.trim(),preamble:f.preamble.trim(),activation:f.activation,active:f.activation==="auto",desc:f.desc.trim(),activity:f.activity.trim(),start:f.start,end:f.end,attachments:f.attachments.filter(t=>t.desc||t.fileName),plans:f.plans});save();U.view="ann-list";render();toast(f.activation==="auto"?"تم حفظ الإعلان، ويظهر تلقائياً خلال فترة التقديم":"تم حفظ الإعلان، وهو موقوف حتى تفعيله")}break;
-  case "staff-home":U.view="sort";U.errors={};render();break;
-  case "go-sort":U.view="sort";U.sv=null;U.errors={};render();break;
+  case "staff-home":U.view=U.from==="search"?"search":"sort";U.errors={};render();break;
+  case "go-search":U.view="search";U.from="search";U.errors={};render();break;
+  case "qs-go":{const g=id=>(document.getElementById(id)||{}).value||"";U.qs={region:g("qs-region"),ann:g("qs-ann"),no:g("qs-no"),nid:g("qs-nid"),stage:g("qs-stage"),status:g("qs-status")};render();break}
+  case "qs-clear":U.qs={region:"",ann:"",no:"",nid:"",stage:"",status:""};render();break;
+  case "go-sort":U.view="sort";U.sv=null;U.from="";U.errors={};render();break;
   case "flt-go":{const g=id=>(document.getElementById(id)||{}).value||"";U.f={stage:g("ft-stage"),status:g("ft-status"),no:g("ft-no"),nid:g("ft-nid")};render();break}
   case "flt-clear":U.f={stage:"",status:"",no:"",nid:""};render();break;
   case "sv-search":{const g=id=>(document.getElementById(id)||{}).value||"";U.sv={ann:null,plan:null,region:g("sv-region"),q:g("sv-q")};render();break}
